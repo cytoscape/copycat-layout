@@ -2,7 +2,7 @@ package org.cytoscape.copycatLayout.internal.rest;
 
 import java.util.ArrayList;
 
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response;
 
 import org.cytoscape.ci.model.CIError;
 import org.cytoscape.ci.model.CIResponse;

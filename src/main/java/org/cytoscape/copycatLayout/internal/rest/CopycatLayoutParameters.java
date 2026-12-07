@@ -1,7 +1,6 @@
 package org.cytoscape.copycatLayout.internal.rest;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * Parameters for passing to CopycatLayoutTask
@@ -9,10 +8,10 @@ import io.swagger.annotations.ApiModelProperty;
  * @author brettjsettle
  *
  */
-@ApiModel(value="Copycat Layout Parameters", description="Parameters for copying one layout onto another")
+@Schema(title = "Copycat Layout Parameters", description = "Parameters for copying one layout onto another")
 public class CopycatLayoutParameters extends CopycatWithViewSUIDsLayoutParameters {
-	@ApiModelProperty(value = "The SUID of the network view whose layout is being copied", required=true)
+	@Schema(description = "The SUID of the network view whose layout is being copied", requiredMode = Schema.RequiredMode.REQUIRED)
 	public long sourceNetworkViewSUID;
-	@ApiModelProperty(value = "The SUID of the network view that is receiving the copied layout", required = true)
+	@Schema(description = "The SUID of the network view that is receiving the copied layout", requiredMode = Schema.RequiredMode.REQUIRED)
 	public long targetNetworkViewSUID;
 }
