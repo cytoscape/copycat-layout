@@ -4,13 +4,13 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.ws.rs.Consumes;
-import javax.ws.rs.PUT;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
 import org.cytoscape.application.CyApplicationManager;
 import org.cytoscape.ci.CIErrorFactory;
@@ -31,14 +31,16 @@ import org.osgi.util.tracker.ServiceTracker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Api(tags = { "Layouts" })
+@Tag(name = "Layouts")
 @Path("/v1/apply/layouts/copycat")
 public class CopycatLayoutResource {
 
@@ -152,7 +154,7 @@ public class CopycatLayoutResource {
 								new Exception("No network view found with SUID: " + networkViewSUID)) });
 	}
 
-	@ApiModel(value = "Copycat Layout Response", description = "Number of successfully and unsuccessfully mappes node locations", parent = CIResponse.class)
+	@Schema(title = "Copycat Layout Response", description = "Number of successfully and unsuccessfully mappes node locations")
 	public static class CopycatLayoutResponse extends CIResponse<CopycatLayoutResult> {
 	}
 
@@ -184,13 +186,13 @@ public class CopycatLayoutResource {
 	@Produces(MediaType.APPLICATION_JSON)
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Path("/{sourceViewSUID}/{targetViewSUID}")
-	@ApiOperation(value = "Copy network view layout to another view", notes = GENERIC_SWAGGER_NOTES, response = CopycatLayoutResponse.class)
+	@Operation(summary = "Copy network view layout to another view", description = GENERIC_SWAGGER_NOTES, responses = { @ApiResponse(responseCode = "200", description = "Success", content = @Content(schema = @Schema(implementation = CopycatLayoutResponse.class))) })
 	@ApiResponses(value = {
-			@ApiResponse(code = 404, message = "Network View does not exist", response = CIResponse.class) })
+			@ApiResponse(responseCode = "404", description = "Network View does not exist", content = @Content(schema = @Schema(implementation = CIResponse.class))) })
 	public Response copyCurrentLayout(
-			@PathParam("sourceViewSUID") @ApiParam(value = "Source network view SUID (or \"current\")") String sourceViewSUID,
-			@PathParam("targetViewSUID") @ApiParam(value = "Target network view SUID (or \"current\")") String targetViewSUID,
-			@ApiParam(value = "Clone the specified network view layout onto another network view") CopycatWithViewSUIDsLayoutParameters params) {
+			@PathParam("sourceViewSUID") @Parameter(description = "Source network view SUID (or \"current\")") String sourceViewSUID,
+			@PathParam("targetViewSUID") @Parameter(description = "Target network view SUID (or \"current\")") String targetViewSUID,
+			@RequestBody(description = "Clone the specified network view layout onto another network view") CopycatWithViewSUIDsLayoutParameters params) {
 		if (params == null)
 			params = new CopycatWithViewSUIDsLayoutParameters();
 		try {

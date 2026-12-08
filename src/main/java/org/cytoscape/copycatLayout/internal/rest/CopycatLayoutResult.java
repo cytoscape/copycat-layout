@@ -1,10 +1,10 @@
 package org.cytoscape.copycatLayout.internal.rest;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 public class CopycatLayoutResult {
-	@ApiModelProperty(value = "Number of successfully mapped nodes", required=true)
+	@Schema(description = "Number of successfully mapped nodes", requiredMode = Schema.RequiredMode.REQUIRED)
 	public int mappedNodeCount;
-	@ApiModelProperty(value = "Number of unmapped nodes in the target network.", required=true)
+	@Schema(description = "Number of unmapped nodes in the target network.", requiredMode = Schema.RequiredMode.REQUIRED)
 	public int unmappedNodeCount;
 }
