@@ -195,15 +195,19 @@ public class CopycatLayoutResource {
 			@RequestBody(description = "Clone the specified network view layout onto another network view") CopycatWithViewSUIDsLayoutParameters params) {
 		if (params == null)
 			params = new CopycatWithViewSUIDsLayoutParameters();
+		long sViewSUID = getViewSUID(sourceViewSUID, "Source", SOURCE_NETWORK_VIEW_NOT_FOUND);
+		long tViewSUID = getViewSUID(targetViewSUID, "Target", TARGET_NETWORK_VIEW_NOT_FOUND);
+		return copyLayout(sViewSUID, params.sourceColumn, tViewSUID, params.targetColumn, params.selectUnmapped,
+				params.gridUnmapped);
+	}
+
+	private long getViewSUID(String suid, String networkType, String errorCode) {
 		try {
-			Long sViewSUID = parseSUIDFromString(sourceViewSUID);
-			Long tViewSUID = parseSUIDFromString(sourceViewSUID);
-			return copyLayout(sViewSUID, params.sourceColumn, tViewSUID, params.targetColumn, params.selectUnmapped,
-					params.gridUnmapped);
+			return parseSUIDFromString(suid);
 		} catch (Exception e) {
-			// THROW EXCEPTION
+			throw getCIExceptionFactory().getCIException(404, new CIError[] { buildCIError(404, "copycat-layout",
+					errorCode, networkType + " network view not found: " + e.getMessage(), e) });
 		}
-		return null;
 	}
 
 	public Long getCurrentNetworkViewSUID() throws Exception {
