@@ -21,7 +21,7 @@
 	<packaging>bundle</packaging>
 	<name>${bundle.symbolicName}</name>
 
-	<version>1.4.0</version>
+	<version>1.4.1</version>
 
 	<build>
 		<plugins>
@@ -57,8 +57,7 @@
 						<Private-Package>${bundle.namespace}.*</Private-Package>
 						<Bundle-Activator>${bundle.namespace}.CyActivator</Bundle-Activator>
 						<Cytoscape-App-Dependencies>cyREST;3.5.1</Cytoscape-App-Dependencies>
-						<Embed-Dependency>*;scope=!provided|test;groupId=!org.cytoscape</Embed-Dependency>
-						<Embed-Transitive>true</Embed-Transitive>
+						<Embed-Dependency>gson</Embed-Dependency>
 						<Import-Package>*;resolution:=optional</Import-Package>
 					</instructions>
 				</configuration>
@@ -173,18 +172,6 @@
 			<artifactId>pax-logging-api</artifactId>
 			<version>1.11.12</version>
 			<scope>provided</scope>
-		</dependency>
-
-		<dependency>
-			<groupId>org.apache.httpcomponents</groupId>
-			<artifactId>httpclient</artifactId>
-			<version>4.5.2</version>
-		</dependency>
-
-		<dependency>
-			<groupId>org.cxio</groupId>
-			<artifactId>cxio</artifactId>
-			<version>1.1.0</version>
 		</dependency>
 
 		<dependency>
