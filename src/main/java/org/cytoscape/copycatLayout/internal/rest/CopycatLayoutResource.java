@@ -81,6 +81,7 @@ public class CopycatLayoutResource {
 	public static final String TARGET_COLUMN_NOT_FOUND = "5";
 	public static final String TARGET_COLUMN_UNSUPPORTED = "6";
 	public static final String TASK_EXECUTION_ERROR = "7";
+	public static final String COLUMN_TYPES_DIFFER = "8";
 
 	private static final String GENERIC_SWAGGER_NOTES = "Copy one network view layout onto another, "
 			+ "setting the node location and view scale to match. This makes visually comparing networks simple." + '\n'
@@ -188,6 +189,7 @@ public class CopycatLayoutResource {
 	@Path("/{sourceViewSUID}/{targetViewSUID}")
 	@Operation(summary = "Copy network view layout to another view", description = GENERIC_SWAGGER_NOTES, responses = { @ApiResponse(responseCode = "200", description = "Success", content = @Content(schema = @Schema(implementation = CopycatLayoutResponse.class))) })
 	@ApiResponses(value = {
+			@ApiResponse(responseCode = "400", description = "The views are the same, or the columns have different types", content = @Content(schema = @Schema(implementation = CIResponse.class))),
 			@ApiResponse(responseCode = "404", description = "Network View does not exist", content = @Content(schema = @Schema(implementation = CIResponse.class))) })
 	public Response copyCurrentLayout(
 			@PathParam("sourceViewSUID") @Parameter(description = "Source network view SUID (or \"current\")") String sourceViewSUID,
@@ -245,6 +247,13 @@ public class CopycatLayoutResource {
 							new Exception("Source and destination network views cannot be the same.")) });
 		}
 
+		if (getColumnType(sourceViewSUID, sourceColumn) != getColumnType(targetViewSUID, targetColumn)) {
+			String message = "Source column " + sourceColumn + " and target column " + targetColumn
+					+ " must be of the same type.";
+			throw getCIExceptionFactory().getCIException(400, new CIError[] {
+					buildCIError(400, "copycat-layout", COLUMN_TYPES_DIFFER, message, new Exception(message)) });
+		}
+
 		ListSingleSelection<String> sourceList = new ListSingleSelection<String>(sourceName);
 		sourceList.setSelectedValue(sourceName);
 
@@ -273,6 +282,12 @@ public class CopycatLayoutResource {
 				.status(taskObserver.response.errors.size() == 0 ? Response.Status.OK
 						: Response.Status.INTERNAL_SERVER_ERROR)
 				.type(MediaType.APPLICATION_JSON).entity(taskObserver.response).build();
+	}
+
+	/** The view and column must exist, see {@link #validateNetworkName}. */
+	private Class<?> getColumnType(long viewSUID, String column) {
+		return getCyNetworkView("copycat-layout", TASK_EXECUTION_ERROR, viewSUID).getModel().getDefaultNodeTable()
+				.getColumn(column).getType();
 	}
 
 	private String getNetworkNameWithColumn(long networkViewSUID, String column)

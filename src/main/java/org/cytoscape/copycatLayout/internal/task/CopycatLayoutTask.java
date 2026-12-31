@@ -12,8 +12,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import javax.swing.JOptionPane;
-import javax.swing.SwingUtilities;
 
 import org.cytoscape.application.CyApplicationManager;
 import org.cytoscape.copycatLayout.internal.rest.CopycatLayoutResult;
@@ -196,16 +194,6 @@ public class CopycatLayoutTask extends AbstractTask implements ObservableTask {
 		sourceColumn.setSelectedValue("name");
 	}
 
-	void showError(final String message, final String title) {
-		SwingUtilities.invokeLater(new Runnable() {
-			@Override
-			public void run() {
-				JOptionPane.showMessageDialog(null, message, title, JOptionPane.ERROR_MESSAGE);
-			}
-		});
-
-	}
-
 	/**
 	 * {@inheritDoc}
 	 * 
@@ -233,9 +221,8 @@ public class CopycatLayoutTask extends AbstractTask implements ObservableTask {
 		}
 
 		if (targetNetworkView.equals(sourceNetworkView)) {
-			logger.warn("Source and target network must be different");
-			showError("Source and target network must be different", "Invalid Network Views");
-			return;
+			logger.error("Source and target network must be different");
+			throw new IllegalArgumentException("Source and target network must be different");
 		}
 
 		CyNetwork targetNetwork = targetNetworkView.getModel();
@@ -257,9 +244,7 @@ public class CopycatLayoutTask extends AbstractTask implements ObservableTask {
 
 		if (sourceCol.getType() != targetCol.getType()) {
 			logger.error("Column types must match to map correctly");
-			// TODO: don't throw error, inform user and return
-			showError("Source and target column must be the same type", "Invalid Column Types");
-			return;
+			throw new InvalidColumnError("Source and target column must be the same type");
 		}
 		Class<?> cls = sourceCol.getType();
 
